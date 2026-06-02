@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Admin — The News Zone</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--ink:#0a0a0a;--ink-mid:#2a2a2a;--ink-light:#777777;--rule:#d0d0d0;--rule-light:#e8e8e8;--bg:#f9f9f7;--white:#ffffff;--gold:#c8a96e;--navy:#0A306F;--green:#1e7e34;--red:#c0392b;--display:'DM Serif Display',Georgia,serif;--serif:'Cormorant Garamond',Georgia,serif;--sans:'Outfit',sans-serif;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;min-height:100vh;}
+    a{text-decoration:none;color:inherit;}
+    img{display:block;max-width:100%;}
+
+    /* LOGIN */
+    .login-screen{min-height:100vh;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;}
+    .login-logo{font-family:var(--display);font-size:2.8rem;font-weight:700;color:#fff;margin-bottom:0.3rem;}
+    .login-sub{font-family:var(--serif);font-style:italic;font-size:0.9rem;color:rgba(255,255,255,0.35);letter-spacing:0.1em;margin-bottom:2rem;}
+    .login-card{background:var(--white);width:100%;max-width:380px;border-top:3px solid var(--gold);}
+    .login-card-head{background:#111;padding:0.9rem 1.5rem;display:flex;align-items:center;gap:0.6rem;}
+    .login-badge{font-size:0.55rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;background:var(--gold);color:var(--ink);padding:0.2rem 0.5rem;}
+    .login-label{font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.45);}
+    .login-body{padding:1.8rem;}
+    .login-btn{width:100%;margin-top:1rem;padding:0.85rem;background:var(--ink);color:#fff;font-family:var(--sans);font-size:0.65rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;border:none;cursor:pointer;transition:background 0.2s;}
+    .login-btn:hover{background:var(--gold);color:var(--ink);}
+    .login-error{margin-top:0.7rem;font-size:0.72rem;color:var(--red);text-align:center;}
+
+    /* SHARED */
+    .ticker-bar{background:#0A306F;color:rgba(255,255,255,0.8);display:flex;align-items:center;overflow:hidden;height:34px;}
+    .ticker-label{background:#082558;padding:0 1rem;font-size:0.65rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;white-space:nowrap;height:100%;display:flex;align-items:center;flex-shrink:0;color:var(--gold);}
+    .ticker-track{display:flex;align-items:center;overflow:hidden;flex:1;}
+    .ticker-inner{display:flex;gap:3rem;animation:ticker 30s linear infinite;white-space:nowrap;}
+    @keyframes ticker{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+    .ticker-inner span{font-size:0.72rem;}
+    .ticker-inner span::before{content:'◆';margin-right:0.6rem;font-size:0.45rem;vertical-align:middle;opacity:0.5;}
+    .utility-bar{background:var(--white);border-bottom:1px solid var(--rule);padding:0.35rem 0;}
+    .utility-inner{max-width:1200px;margin:0 auto;padding:0 1.5rem;display:flex;justify-content:space-between;align-items:center;font-size:0.68rem;color:var(--ink-light);}
+    .utility-left{display:flex;gap:1.2rem;align-items:center;}
+    .utility-right{display:flex;gap:0.8rem;align-items:center;}
+    .admin-badge{font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink);background:var(--gold);padding:0.15rem 0.6rem;}
+    .back-link,.logout-btn{font-size:0.62rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-light);border:1px solid var(--rule);padding:0.2rem 0.6rem;transition:all 0.2s;background:none;cursor:pointer;font-family:var(--sans);}
+    .back-link:hover,.logout-btn:hover{border-color:var(--ink);color:var(--ink);}
+    .masthead{background:#0A306F;height:80px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+    .masthead-logo-img{height:500px;width:500px;object-fit:cover;object-position:10% 25%;filter:brightness(10);flex-shrink:0;}
+
+    /* STICKY SECTION NAV */
+    .section-nav{background:var(--ink);position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,0.06);}
+    .section-nav-inner{max-width:1200px;margin:0 auto;padding:0 1.5rem;display:flex;align-items:center;overflow-x:auto;scrollbar-width:none;}
+    .section-nav-inner::-webkit-scrollbar{display:none;}
+    .snav-item{font-size:0.65rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:0.8rem 1rem;color:rgba(255,255,255,0.5);border-bottom:2px solid transparent;white-space:nowrap;cursor:pointer;transition:all 0.2s;}
+    .snav-item:hover,.snav-item.active{color:#fff;border-bottom-color:var(--gold);}
+    .snav-sep{color:rgba(255,255,255,0.15);padding:0 0.2rem;font-size:0.7rem;}
+
+    /* STATS */
+    .stats-bar{background:var(--white);border-bottom:1px solid var(--rule);}
+    .stats-inner{max-width:1200px;margin:0 auto;display:flex;}
+    .stat-block{flex:1;padding:0.8rem 1.5rem;border-right:1px solid var(--rule);text-align:center;}
+    .stat-block:last-child{border-right:none;}
+    .stat-n{font-family:var(--display);font-size:1.8rem;font-weight:900;color:var(--gold);line-height:1;}
+    .stat-l{font-size:0.55rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--ink-light);margin-top:0.15rem;}
+
+    /* SITE WRAP */
+    .site-wrap{max-width:1200px;margin:0 auto;padding:1.5rem;}
+
+    /* SECTION BLOCK (mirrors newspaper layout) */
+    .admin-block{margin-bottom:2.5rem;}
+    .admin-block-header{display:flex;align-items:center;margin-bottom:1rem;}
+    .admin-block-label{font-size:0.58rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:var(--white);background:var(--ink);padding:0.28rem 0.9rem;flex-shrink:0;}
+    .admin-block-label.gold-bg{background:var(--gold);color:var(--ink);}
+    .admin-block-line{flex:1;height:2px;background:var(--ink);}
+    .admin-block-line.gold{background:var(--gold);}
+    .admin-block-sub{font-size:0.6rem;color:var(--ink-light);margin-left:0.8rem;font-style:italic;}
+
+    /* TWO-COL SPLIT */
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+
+    /* PANEL */
+    .panel{background:var(--white);border:1px solid var(--rule);border-top:3px solid var(--ink);}
+    .panel.gold-top{border-top-color:var(--gold);}
+    .panel-head{background:var(--ink);color:#fff;padding:0.6rem 1.1rem;display:flex;align-items:center;gap:0.5rem;}
+    .panel-head.gold-head{background:var(--gold);color:var(--ink);}
+    .panel-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+    .panel-dot.dark{background:var(--ink);}
+    .panel-title{font-size:0.62rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;}
+    .panel-sub{font-size:0.65rem;color:rgba(255,255,255,0.45);margin-left:auto;}
+    .panel-sub.dark{color:rgba(0,0,0,0.5);}
+    .panel-body{padding:1.2rem;}
+    .panel-list{border-top:1px solid var(--rule);max-height:400px;overflow-y:auto;}
+
+    /* FORM ELEMENTS */
+    .f-label{display:block;font-size:0.58rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:0.35rem;margin-top:0.9rem;}
+    .f-label:first-child{margin-top:0;}
+    .f-input{width:100%;padding:0.65rem 0.9rem;border:1px solid var(--rule);background:var(--bg);font-family:var(--sans);font-size:0.88rem;color:var(--ink);outline:none;transition:border-color 0.2s;}
+    .f-input:focus{border-color:var(--ink);}
+    textarea.f-input{resize:vertical;min-height:90px;line-height:1.5;}
+    .img-zone{border:2px dashed var(--rule);padding:1.2rem 1rem;text-align:center;cursor:pointer;background:var(--bg);font-size:0.8rem;color:var(--ink-mid);display:flex;flex-direction:column;gap:0.25rem;transition:all 0.2s;margin-top:0.35rem;}
+    .img-zone:hover{border-color:var(--ink);}
+    .img-zone.ready{border-color:var(--green);border-style:solid;color:var(--green);}
+    .img-zone .sub{font-size:0.62rem;color:var(--ink-light);}
+    .add-btn{display:inline-flex;align-items:center;gap:0.4rem;padding:0.65rem 1.8rem;background:var(--ink);color:#fff;font-family:var(--sans);font-size:0.62rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;border:none;cursor:pointer;margin-top:0.8rem;transition:background 0.2s;}
+    .add-btn:hover:not(:disabled){background:var(--gold);color:var(--ink);}
+    .add-btn:disabled{opacity:0.4;cursor:not-allowed;}
+    .msg{margin-top:0.5rem;font-size:0.72rem;min-height:1em;}
+    .msg.ok{color:var(--green);}
+    .msg.err{color:var(--red);}
+
+    /* LIST ITEMS */
+    .list-item{display:flex;gap:0.7rem;align-items:center;padding:0.7rem 1.1rem;border-bottom:1px solid var(--rule-light);}
+    .list-item:last-child{border-bottom:none;}
+    .list-item:hover{background:#fafafa;}
+    .list-thumb{width:48px;height:36px;object-fit:cover;flex-shrink:0;background:var(--rule-light);}
+    .list-thumb-ph{width:48px;height:36px;background:var(--rule-light);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+    .list-info{flex:1;min-width:0;}
+    .list-title{font-family:var(--serif);font-size:0.88rem;font-weight:600;color:var(--ink);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .list-sub{font-size:0.6rem;color:var(--ink-light);margin-top:0.1rem;}
+    .list-actions{display:flex;gap:0.4rem;flex-shrink:0;}
+    .btn-edit{font-size:0.58rem;color:var(--ink);background:none;border:1px solid var(--rule);padding:0.18rem 0.5rem;cursor:pointer;font-family:var(--sans);transition:all 0.15s;}
+    .btn-edit:hover{background:var(--gold);border-color:var(--gold);}
+    .btn-del{font-size:0.58rem;color:var(--red);background:none;border:1px solid var(--red);padding:0.18rem 0.5rem;cursor:pointer;font-family:var(--sans);transition:all 0.15s;}
+    .btn-del:hover{background:var(--red);color:#fff;}
+    .list-empty{padding:1.5rem;text-align:center;font-family:var(--serif);font-style:italic;color:var(--ink-light);font-size:0.85rem;}
+
+    /* E-PAPER WIDGET */
+    .epaper-widget{background:var(--white);border:1px solid var(--rule);border-top:3px solid var(--gold);width:360px;margin-left:auto;margin-bottom:2rem;}
+    .epaper-head{background:var(--ink);color:#fff;padding:0.6rem 1.1rem;display:flex;align-items:center;gap:0.5rem;}
+    .epaper-body{padding:1.2rem;}
+    .drop-zone{border:2px dashed var(--rule);padding:1.2rem 1rem;text-align:center;cursor:pointer;background:var(--bg);font-size:0.8rem;color:var(--ink-mid);display:flex;flex-direction:column;gap:0.25rem;transition:all 0.2s;}
+    .drop-zone:hover{border-color:var(--ink);}
+    .drop-zone.ready{border-color:var(--green);border-style:solid;color:var(--green);}
+    .prog-wrap{margin:0.7rem 0;}
+    .prog-track{height:3px;background:var(--rule);}
+    .prog-fill{height:100%;background:var(--gold);width:0%;transition:width 0.25s;}
+    .prog-label{font-size:0.58rem;color:var(--ink-light);margin-top:0.25rem;}
+    .widget-btn{width:100%;margin-top:0.7rem;padding:0.6rem;background:var(--ink);color:#fff;font-family:var(--sans);font-size:0.6rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;border:none;cursor:pointer;transition:background 0.2s;}
+    .widget-btn:hover:not(:disabled){background:var(--gold);color:var(--ink);}
+    .widget-btn:disabled{opacity:0.4;cursor:not-allowed;}
+
+    /* EDIT MODAL */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:2000;display:none;align-items:center;justify-content:center;padding:1.5rem;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:var(--white);width:100%;max-width:580px;max-height:90vh;overflow-y:auto;border-top:3px solid var(--gold);}
+    .modal-top{background:var(--ink);color:#fff;padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;}
+    .modal-title{font-family:var(--display);font-size:1.1rem;font-weight:700;}
+    .modal-close{background:rgba(255,255,255,0.1);border:none;color:#fff;width:30px;height:30px;font-size:1rem;cursor:pointer;transition:background 0.2s;}
+    .modal-close:hover{background:var(--gold);}
+    .modal-body{padding:1.5rem;display:flex;flex-direction:column;gap:0.8rem;}
+    .modal-save{padding:0.8rem;background:var(--ink);color:#fff;font-family:var(--sans);font-size:0.62rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;border:none;cursor:pointer;transition:background 0.2s;}
+    .modal-save:hover{background:var(--gold);color:var(--ink);}
+
+    /* FOOTER */
+    .site-footer{background:#0A306F;color:rgba(255,255,255,0.4);border-top:3px solid rgba(255,255,255,0.06);}
+    .footer-bottom{max-width:1200px;margin:0 auto;padding:1.2rem 1.5rem;display:flex;justify-content:space-between;align-items:center;font-size:0.65rem;}
+
+    @media(max-width:900px){.two-col{grid-template-columns:1fr;}.epaper-widget{width:100%;margin-left:0;}}
+    @media(max-width:600px){.site-wrap{padding:1rem;}.stats-inner{flex-wrap:wrap;}.stat-block{min-width:50%;}}
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" class="login-screen">
+  <div class="login-logo">The News Zone</div>
+  <div class="login-sub">Admin Portal</div>
+  <div class="login-card">
+    <div class="login-card-head">
+      <span class="login-badge">Admin</span>
+      <span class="login-label">Bulletin Management Portal</span>
+    </div>
+    <div class="login-body">
+      <label class="f-label">Password</label>
+      <input type="password" id="pw-input" class="f-input" placeholder="Enter admin password"/>
+      <button class="login-btn" onclick="doLogin()">Access Admin Panel</button>
+      <p id="pw-error" class="login-error" style="display:none">Incorrect password.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="admin-panel" style="display:none">
+
+  <!-- same ticker/utility/masthead as index -->
+  <div class="ticker-bar">
+    <div class="ticker-label">Admin</div>
+    <div class="ticker-track">
+      <div class="ticker-inner">
+        <span>Admin Panel &#8212; The News Zone</span>
+        <span>Upload content to each section below</span>
+        <span>Log out when done</span>
+        <span>Admin Panel &#8212; The News Zone</span>
+        <span>Upload content to each section below</span>
+        <span>Log out when done</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="utility-bar">
+    <div class="utility-inner">
+      <div class="utility-left">
+        <span id="today-date"></span>
+        <span class="admin-badge">Admin Mode</span>
+      </div>
+      <div class="utility-right">
+        <a href="index.html" class="back-link">&#8592; Back to Site</a>
+        <button onclick="doLogout()" class="logout-btn">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="masthead">
+    <img src="tnz.png" alt="The News Zone" class="masthead-logo-img"/>
+  </div>
+
+  <!-- SECTION NAV (mirrors index nav) -->
+  <nav class="section-nav">
+    <div class="section-nav-inner">
+      <span class="snav-item active" onclick="scrollAdm('adm-ticker',this)">Ticker</span>
+      <span class="snav-sep">|</span>
+      <span class="snav-item" onclick="scrollAdm('adm-slider',this)">Slider</span>
+      <span class="snav-sep">|</span>
+      <span class="snav-item" onclick="scrollAdm('adm-hero',this)">Front Page</span>
+      <span class="snav-sep">|</span>
+      <span class="snav-item" onclick="scrollAdm('adm-top',this)">Top Stories</span>
+      <span class="snav-sep">|</span>
+      <span class="snav-item" onclick="scrollAdm('adm-latest',this)">Latest News</span>
+      <span class="snav-sep">|</span>
+      <span class="snav-item" onclick="scrollAdm('adm-opinion',this)">Opinion</span>
+      <span class="snav-sep">|</span>
+      <span class="snav-item" onclick="scrollAdm('adm-brief',this)">In Brief</span>
+      <span class="snav-sep">|</span>
+      <span class="snav-item" onclick="scrollAdm('adm-epaper',this)">E-Paper</span>
+    </div>
+  </nav>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stats-inner">
+      <div class="stat-block"><div class="stat-n" id="st-slides">-</div><div class="stat-l">Slides</div></div>
+      <div class="stat-block"><div class="stat-n" id="st-hero">-</div><div class="stat-l">Hero Cards</div></div>
+      <div class="stat-block"><div class="stat-n" id="st-brief">-</div><div class="stat-l">Briefings</div></div>
+      <div class="stat-block"><div class="stat-n" id="st-middle">-</div><div class="stat-l">Middle</div></div>
+      <div class="stat-block"><div class="stat-n" id="st-also">-</div><div class="stat-l">Also In News</div></div>
+      <div class="stat-block"><div class="stat-n" id="st-latest">-</div><div class="stat-l">Latest</div></div>
+      <div class="stat-block"><div class="stat-n" id="st-opinion">-</div><div class="stat-l">Opinion</div></div>
+      <div class="stat-block"><div class="stat-n" id="st-inbrief">-</div><div class="stat-l">In Brief</div></div>
+    </div>
+  </div>
+
+  <div class="site-wrap">
+
+    <!-- ══ 1. TICKER ══ -->
+    <div class="admin-block" id="adm-ticker">
+      <div class="admin-block-header">
+        <span class="admin-block-label">Live Ticker</span>
+        <div class="admin-block-line"></div>
+        <span class="admin-block-sub">Max 10 messages · scrolls across top of site</span>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Add Message</span></div>
+          <div class="panel-body">
+            <label class="f-label">Message</label>
+            <input type="text" id="ticker-msg" class="f-input" placeholder="Breaking: India wins the series!"/>
+            <button class="add-btn" onclick="addTicker()">+ Add Message</button>
+            <p class="msg" id="ticker-status"></p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Current Messages</span><span class="panel-sub" id="ticker-count">0/10</span></div>
+          <div class="panel-list" id="ticker-list"><div class="list-empty">Loading...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 2. SLIDER ══ -->
+    <div class="admin-block" id="adm-slider">
+      <div class="admin-block-header">
+        <span class="admin-block-label">Front Page Slider</span>
+        <div class="admin-block-line"></div>
+        <span class="admin-block-sub">Max 10 slides · big hero at top of site</span>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Add Slide</span></div>
+          <div class="panel-body">
+            <label class="f-label">Image <span style="font-weight:400;color:var(--ink-light)">(optional)</span></label>
+            <div class="img-zone" id="sl-zone" onclick="document.getElementById('sl-img-file').click()">
+              <span id="sl-img-label">&#128444; Click to upload image</span>
+              <span class="sub">JPG, PNG, WEBP &middot; Max 3MB</span>
+              <input type="file" id="sl-img-file" accept="image/*" style="display:none" onchange="pickImg(this,'sl-zone','sl-img-label','slideImgFile')"/>
+            </div>
+            <label class="f-label">Headline</label>
+            <input type="text" id="sl-headline" class="f-input" placeholder="Enter slide headline"/>
+            <button class="add-btn" onclick="addSlide()">+ Add Slide</button>
+            <p class="msg" id="sl-msg"></p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Current Slides</span><span class="panel-sub" id="sl-count">0/10</span></div>
+          <div class="panel-list" id="sl-list"><div class="list-empty">Loading...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 3. HERO SIDE (Front Page right cards) ══ -->
+    <div class="admin-block" id="adm-hero">
+      <div class="admin-block-header">
+        <span class="admin-block-label">Front Page &#8212; Side Cards</span>
+        <div class="admin-block-line"></div>
+        <span class="admin-block-sub">Max 2 cards · right side of hero slider</span>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Add Card</span></div>
+          <div class="panel-body">
+            <label class="f-label">Image <span style="font-weight:400;color:var(--ink-light)">(optional)</span></label>
+            <div class="img-zone" id="hero-zone" onclick="document.getElementById('hero-img-file').click()">
+              <span id="hero-img-label">&#128444; Click to upload image</span>
+              <span class="sub">JPG, PNG, WEBP &middot; Max 3MB</span>
+              <input type="file" id="hero-img-file" accept="image/*" style="display:none" onchange="pickImg(this,'hero-zone','hero-img-label','heroImgFile')"/>
+            </div>
+            <label class="f-label">Headline</label>
+            <input type="text" id="hero-title" class="f-input" placeholder="Enter headline"/>
+            <label class="f-label">Description <span style="font-weight:400;color:var(--ink-light)">(shown in popup)</span></label>
+            <textarea id="hero-detail" class="f-input" placeholder="Full story text..."></textarea>
+            <button class="add-btn" onclick="addCard('hero','hero-title','hero-detail','hero-zone','hero-img-label','hero-img-file','hero-msg',2,'heroImgFile',this)">+ Add Card</button>
+            <p class="msg" id="hero-msg"></p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Current Cards</span><span class="panel-sub" id="hero-count">0/2</span></div>
+          <div class="panel-list" id="hero-list"><div class="list-empty">Loading...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 4. TOP STORIES — 3 sub-sections ══ -->
+    <div class="admin-block" id="adm-top">
+      <div class="admin-block-header">
+        <span class="admin-block-label">Top Stories</span>
+        <div class="admin-block-line"></div>
+      </div>
+
+      <!-- 4a. Briefings (left col) -->
+      <div style="margin-bottom:1.5rem">
+        <div style="display:flex;align-items:center;margin-bottom:0.8rem;gap:0">
+          <span style="font-size:0.55rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;background:var(--ink-light);color:#fff;padding:0.2rem 0.7rem;flex-shrink:0">Briefings (Left Column)</span>
+          <div style="flex:1;height:1.5px;background:var(--ink-light)"></div>
+          <span style="font-size:0.58rem;color:var(--ink-light);margin-left:0.8rem;font-style:italic">Max 6 cards</span>
+        </div>
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Add Briefing Card</span></div>
+            <div class="panel-body">
+              <label class="f-label">Image</label>
+              <div class="img-zone" id="briefings-zone" onclick="document.getElementById('briefings-img-file').click()">
+                <span id="briefings-img-label">&#128444; Click to upload image</span>
+                <span class="sub">JPG, PNG, WEBP &middot; Max 3MB</span>
+                <input type="file" id="briefings-img-file" accept="image/*" style="display:none" onchange="pickImg(this,'briefings-zone','briefings-img-label','briefingsImgFile')"/>
+              </div>
+              <label class="f-label">Headline</label>
+              <input type="text" id="briefings-title" class="f-input" placeholder="Enter headline"/>
+              <label class="f-label">Description <span style="font-weight:400;color:var(--ink-light)">(popup)</span></label>
+              <textarea id="briefings-detail" class="f-input" placeholder="Full story..."></textarea>
+              <button class="add-btn" onclick="addCard('briefings','briefings-title','briefings-detail','briefings-zone','briefings-img-label','briefings-img-file','briefings-msg',6,'briefingsImgFile',this)">+ Add Card</button>
+              <p class="msg" id="briefings-msg"></p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Current Briefings</span><span class="panel-sub" id="briefings-count">0/6</span></div>
+            <div class="panel-list" id="briefings-list"><div class="list-empty">Loading...</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4b. Middle -->
+      <div style="margin-bottom:1.5rem">
+        <div style="display:flex;align-items:center;margin-bottom:0.8rem;gap:0">
+          <span style="font-size:0.55rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;background:var(--ink-light);color:#fff;padding:0.2rem 0.7rem;flex-shrink:0">In Depth (Middle Column)</span>
+          <div style="flex:1;height:1.5px;background:var(--ink-light)"></div>
+          <span style="font-size:0.58rem;color:var(--ink-light);margin-left:0.8rem;font-style:italic">Max 3 cards</span>
+        </div>
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Add Middle Card</span></div>
+            <div class="panel-body">
+              <label class="f-label">Image</label>
+              <div class="img-zone" id="middle-zone" onclick="document.getElementById('middle-img-file').click()">
+                <span id="middle-img-label">&#128444; Click to upload image</span>
+                <span class="sub">JPG, PNG, WEBP &middot; Max 3MB</span>
+                <input type="file" id="middle-img-file" accept="image/*" style="display:none" onchange="pickImg(this,'middle-zone','middle-img-label','middleImgFile')"/>
+              </div>
+              <label class="f-label">Headline</label>
+              <input type="text" id="middle-title" class="f-input" placeholder="Enter headline"/>
+              <label class="f-label">Description <span style="font-weight:400;color:var(--ink-light)">(popup)</span></label>
+              <textarea id="middle-detail" class="f-input" placeholder="Full story..."></textarea>
+              <button class="add-btn" onclick="addCard('middle','middle-title','middle-detail','middle-zone','middle-img-label','middle-img-file','middle-msg',3,'middleImgFile',this)">+ Add Card</button>
+              <p class="msg" id="middle-msg"></p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Current Middle Cards</span><span class="panel-sub" id="middle-count">0/3</span></div>
+            <div class="panel-list" id="middle-list"><div class="list-empty">Loading...</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4c. Also In News -->
+      <div>
+        <div style="display:flex;align-items:center;margin-bottom:0.8rem;gap:0">
+          <span style="font-size:0.55rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;background:var(--ink-light);color:#fff;padding:0.2rem 0.7rem;flex-shrink:0">Also In The News (Right Column)</span>
+          <div style="flex:1;height:1.5px;background:var(--ink-light)"></div>
+          <span style="font-size:0.58rem;color:var(--ink-light);margin-left:0.8rem;font-style:italic">Max 6 cards</span>
+        </div>
+        <div class="two-col">
+          <div class="panel">
+            <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Add Card</span></div>
+            <div class="panel-body">
+              <label class="f-label">Image</label>
+              <div class="img-zone" id="also-zone" onclick="document.getElementById('also-img-file').click()">
+                <span id="also-img-label">&#128444; Click to upload image</span>
+                <span class="sub">JPG, PNG, WEBP &middot; Max 3MB</span>
+                <input type="file" id="also-img-file" accept="image/*" style="display:none" onchange="pickImg(this,'also-zone','also-img-label','alsoImgFile')"/>
+              </div>
+              <label class="f-label">Headline</label>
+              <input type="text" id="also-title" class="f-input" placeholder="Enter headline"/>
+              <label class="f-label">Description <span style="font-weight:400;color:var(--ink-light)">(popup)</span></label>
+              <textarea id="also-detail" class="f-input" placeholder="Full story..."></textarea>
+              <button class="add-btn" onclick="addCard('also_in_news','also-title','also-detail','also-zone','also-img-label','also-img-file','also-msg',6,'alsoImgFile',this)">+ Add Card</button>
+              <p class="msg" id="also-msg"></p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Current Cards</span><span class="panel-sub" id="also-count">0/6</span></div>
+            <div class="panel-list" id="also-list"><div class="list-empty">Loading...</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 5. LATEST NEWS (4 per row, 3 rows = 12) ══ -->
+    <div class="admin-block" id="adm-latest">
+      <div class="admin-block-header">
+        <span class="admin-block-label">Latest News</span>
+        <div class="admin-block-line"></div>
+        <span class="admin-block-sub">4 per row &middot; 3 rows &middot; Max 12</span>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Add Latest News Card</span></div>
+          <div class="panel-body">
+            <label class="f-label">Image</label>
+            <div class="img-zone" id="latest-zone" onclick="document.getElementById('latest-img-file').click()">
+              <span id="latest-img-label">&#128444; Click to upload image</span>
+              <span class="sub">JPG, PNG, WEBP &middot; Max 3MB</span>
+              <input type="file" id="latest-img-file" accept="image/*" style="display:none" onchange="pickImg(this,'latest-zone','latest-img-label','latestImgFile')"/>
+            </div>
+            <label class="f-label">Headline</label>
+            <input type="text" id="latest-title" class="f-input" placeholder="Enter headline"/>
+            <label class="f-label">Description <span style="font-weight:400;color:var(--ink-light)">(popup)</span></label>
+            <textarea id="latest-detail" class="f-input" placeholder="Full story..."></textarea>
+            <button class="add-btn" onclick="addCard('latest','latest-title','latest-detail','latest-zone','latest-img-label','latest-img-file','latest-msg',12,'latestImgFile',this)">+ Add Card</button>
+            <p class="msg" id="latest-msg"></p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Current Cards</span><span class="panel-sub" id="latest-count">0/12</span></div>
+          <div class="panel-list" id="latest-list"><div class="list-empty">Loading...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 6. OPINION & ANALYSIS (2 per row, 3 rows = 6) ══ -->
+    <div class="admin-block" id="adm-opinion">
+      <div class="admin-block-header">
+        <span class="admin-block-label gold-bg">Opinion &amp; Analysis</span>
+        <div class="admin-block-line gold"></div>
+        <span class="admin-block-sub">2 per row &middot; 3 rows &middot; Max 6</span>
+      </div>
+      <div class="two-col">
+        <div class="panel gold-top">
+          <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Add Opinion Card</span></div>
+          <div class="panel-body">
+            <label class="f-label">Image</label>
+            <div class="img-zone" id="opinion-zone" onclick="document.getElementById('opinion-img-file').click()">
+              <span id="opinion-img-label">&#128444; Click to upload image</span>
+              <span class="sub">JPG, PNG, WEBP &middot; Max 3MB</span>
+              <input type="file" id="opinion-img-file" accept="image/*" style="display:none" onchange="pickImg(this,'opinion-zone','opinion-img-label','opinionImgFile')"/>
+            </div>
+            <label class="f-label">Headline</label>
+            <input type="text" id="opinion-title" class="f-input" placeholder="Enter headline"/>
+            <label class="f-label">Description <span style="font-weight:400;color:var(--ink-light)">(popup)</span></label>
+            <textarea id="opinion-detail" class="f-input" placeholder="Full opinion text..."></textarea>
+            <button class="add-btn" onclick="addCard('opinion','opinion-title','opinion-detail','opinion-zone','opinion-img-label','opinion-img-file','opinion-msg',6,'opinionImgFile',this)">+ Add Card</button>
+            <p class="msg" id="opinion-msg"></p>
+          </div>
+        </div>
+        <div class="panel gold-top">
+          <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Current Cards</span><span class="panel-sub" id="opinion-count">0/6</span></div>
+          <div class="panel-list" id="opinion-list"><div class="list-empty">Loading...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 7. IN BRIEF (4 per row, 4 rows = 16) ══ -->
+    <div class="admin-block" id="adm-brief">
+      <div class="admin-block-header">
+        <span class="admin-block-label">In Brief</span>
+        <div class="admin-block-line"></div>
+        <span class="admin-block-sub">4 per row &middot; 4 rows &middot; Max 16</span>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Add Brief Card</span></div>
+          <div class="panel-body">
+            <label class="f-label">Image</label>
+            <div class="img-zone" id="inbrief-zone" onclick="document.getElementById('inbrief-img-file').click()">
+              <span id="inbrief-img-label">&#128444; Click to upload image</span>
+              <span class="sub">JPG, PNG, WEBP &middot; Max 3MB</span>
+              <input type="file" id="inbrief-img-file" accept="image/*" style="display:none" onchange="pickImg(this,'inbrief-zone','inbrief-img-label','inbriefImgFile')"/>
+            </div>
+            <label class="f-label">Headline</label>
+            <input type="text" id="inbrief-title" class="f-input" placeholder="Enter headline"/>
+            <label class="f-label">Description <span style="font-weight:400;color:var(--ink-light)">(popup)</span></label>
+            <textarea id="inbrief-detail" class="f-input" placeholder="Full story..."></textarea>
+            <button class="add-btn" onclick="addCard('brief','inbrief-title','inbrief-detail','inbrief-zone','inbrief-img-label','inbrief-img-file','inbrief-msg',16,'inbriefImgFile',this)">+ Add Card</button>
+            <p class="msg" id="inbrief-msg"></p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div class="panel-dot"></div><span class="panel-title">Current Cards</span><span class="panel-sub" id="inbrief-count">0/16</span></div>
+          <div class="panel-list" id="inbrief-list"><div class="list-empty">Loading...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 8. E-PAPER ══ -->
+    <div class="admin-block" id="adm-epaper">
+      <div class="admin-block-header">
+        <span class="admin-block-label">E-Paper Upload</span>
+        <div class="admin-block-line"></div>
+        <span class="admin-block-sub">Activates the Download E-Paper button on site</span>
+      </div>
+      <div class="epaper-widget">
+        <div class="epaper-head">
+          <div class="panel-dot"></div>
+          <span class="panel-title">Upload New Edition</span>
+        </div>
+        <div class="epaper-body">
+          <div class="drop-zone" id="pdf-dz" onclick="document.getElementById('pdf-file').click()">
+            <span id="pdf-dz-label">&#128196; Click or drop PDF here</span>
+            <span class="sub">PDF only &middot; Max 50MB</span>
+            <input type="file" id="pdf-file" accept=".pdf" style="display:none" onchange="pickPDF(this)"/>
+          </div>
+          <div class="prog-wrap" id="pdf-prog" style="display:none">
+            <div class="prog-track"><div class="prog-fill" id="pdf-prog-fill"></div></div>
+            <p class="prog-label" id="pdf-prog-label"></p>
+          </div>
+          <button class="widget-btn" id="pdf-btn" onclick="uploadEpaper()">&#8593; Upload &amp; Publish</button>
+          <p class="msg" id="pdf-msg"></p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /site-wrap -->
+
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <span>&#169; 2025 The News Zone &middot; Admin Portal</span>
+      <button onclick="doLogout()" style="background:none;border:none;cursor:pointer;color:var(--gold);font-family:var(--sans);font-size:0.65rem;letter-spacing:0.08em;">Logout &#8594;</button>
+    </div>
+  </footer>
+
+</div><!-- /admin-panel -->
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-top">
+      <span class="modal-title" id="modal-title">Edit</span>
+      <button class="modal-close" onclick="closeModal()">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <label class="f-label">Headline</label>
+        <input type="text" id="modal-headline" class="f-input"/>
+      </div>
+      <div id="modal-detail-wrap">
+        <label class="f-label">Description</label>
+        <textarea id="modal-detail" class="f-input" style="min-height:100px"></textarea>
+      </div>
+      <div>
+        <label class="f-label">Replace Image <span style="font-weight:400;color:var(--ink-light)">(optional)</span></label>
+        <div class="img-zone" id="modal-img-zone" onclick="document.getElementById('modal-img-file').click()">
+          <span id="modal-img-label">&#128444; Click to upload new image</span>
+          <span class="sub">JPG, PNG, WEBP &middot; Max 3MB</span>
+          <input type="file" id="modal-img-file" accept="image/*" style="display:none" onchange="pickModalImg(this)"/>
+        </div>
+      </div>
+      <button class="modal-save" onclick="saveEdit()">Save Changes</button>
+      <p class="msg" id="modal-msg"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+const SB_URL='https://keyogxzwqvytdwcexham.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtleW9neHp3cXZ5dGR3Y2V4aGFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk2MjAyNjYsImV4cCI6MjA5NTE5NjI2Nn0.M3y6TUjRZk7wh1zl3eE9A2FXAgOSrsIukkUTfnpAVrI';
+const BUCKET='media';
+const ADMIN_PW='admin123';  // CHANGE THIS
+
+const sbFetch=(path,opts={})=>{
+  const headers={'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`,'Content-Type':'application/json','Prefer':'return=representation',...(opts.headers||{})};
+  if(opts.method==='PATCH')headers['Prefer']='return=minimal';
+  return fetch(`${SB_URL}/rest/v1/${path}`,{...opts,headers});
+};
+
+// LOGIN
+function doLogin(){
+  if(document.getElementById('pw-input').value===ADMIN_PW){
+    sessionStorage.setItem('tnz_auth','1');showAdmin();
+  }else{document.getElementById('pw-error').style.display='block';}
+}
+function doLogout(){sessionStorage.removeItem('tnz_auth');location.reload();}
+function showAdmin(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('admin-panel').style.display='block';
+  document.getElementById('today-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  loadAll();
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  if(sessionStorage.getItem('tnz_auth')==='1')showAdmin();
+  document.getElementById('pw-input').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+});
+
+// NAV SCROLL
+function scrollAdm(id,el){
+  document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('.snav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// UPLOAD
+async function uploadFile(file,folder){
+  const ext=file.name.split('.').pop();
+  const fname=`${folder}/${Date.now()}.${ext}`;
+  const res=await fetch(`${SB_URL}/storage/v1/object/${BUCKET}/${fname}`,{
+    method:'POST',
+    headers:{'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`,'Content-Type':file.type,'x-upsert':'true'},
+    body:file
+  });
+  if(!res.ok){const e=await res.json();throw new Error(e.message||'Upload failed');}
+  return `${SB_URL}/storage/v1/object/public/${BUCKET}/${fname}`;
+}
+
+// GENERIC IMAGE PICKER — stores file in window[varName]
+function pickImg(inp,zoneId,labelId,varName){
+  const file=inp.files[0];
+  if(!file)return;
+  if(file.size>3*1024*1024){alert('Max 3MB');return;}
+  window[varName]=file;
+  document.getElementById(zoneId).classList.add('ready');
+  document.getElementById(labelId).textContent=`✓ ${file.name}`;
+}
+
+// MSG
+function setMsg(id,text,type){
+  const el=document.getElementById(id);
+  el.textContent=text;el.className='msg '+type;
+  if(type==='ok')setTimeout(()=>{el.textContent='';},4000);
+}
+
+// PROGRESS
+function setProgress(fillId,labelId,pct,label){
+  document.getElementById(fillId).style.width=pct+'%';
+  document.getElementById(labelId).textContent=label;
+}
+function fakeProgress(fillId,labelId,from,to,dur){
+  const s=Date.now();
+  const tick=()=>{const p=from+(to-from)*Math.min((Date.now()-s)/dur,1);setProgress(fillId,labelId,Math.round(p),`Uploading... ${Math.round(p)}%`);if(p<to)requestAnimationFrame(tick);};tick();
+}
+
+// GENERIC ADD CARD
+async function addCard(section,titleId,detailId,zoneId,labelId,fileId,msgId,maxCount,imgVar,btn){
+  const title=document.getElementById(titleId).value.trim();
+  const detail=document.getElementById(detailId).value.trim();
+  if(!title){setMsg(msgId,'Headline required.','err');return;}
+
+  // count check
+  const existing=await sbFetch(`new_cards?select=id&section=eq.${section}`).then(r=>r.json());
+  if(existing?.length>=maxCount){setMsg(msgId,`Max ${maxCount} cards for this section. Delete one first.`,'err');return;}
+
+  btn.disabled=true;btn.textContent='Saving...';
+  try{
+    let img_url=null;
+    const imgFile=window[imgVar];
+    if(imgFile)img_url=await uploadFile(imgFile,'cards');
+    const r=await sbFetch('new_cards',{method:'POST',body:JSON.stringify({title,detail,img_url,section})});
+    if(!r.ok)throw new Error('Save failed');
+    setMsg(msgId,'✓ Card added!','ok');
+    document.getElementById(titleId).value='';
+    document.getElementById(detailId).value='';
+    window[imgVar]=null;
+    document.getElementById(zoneId).classList.remove('ready');
+    document.getElementById(labelId).textContent='🖼 Click to upload image';
+    document.getElementById(fileId).value='';
+    loadAll();
+  }catch(e){setMsg(msgId,'✗ '+e.message,'err');}
+  btn.disabled=false;btn.textContent='+ Add Card';
+}
+
+async function deleteCard(id,section){
+  if(!confirm('Delete this card?'))return;
+  await sbFetch(`new_cards?id=eq.${id}`,{method:'DELETE'});
+  loadAll();
+}
+
+// RENDER LIST
+function renderList(elId,items,section,isSlide=false){
+  const el=document.getElementById(elId);
+  if(!items?.length){el.innerHTML='<div class="list-empty">None yet.</div>';return;}
+  el.innerHTML=items.map(item=>`
+    <div class="list-item">
+      ${item.img_url
+        ?`<img class="list-thumb" src="${item.img_url}" alt=""/>`
+        :`<div class="list-thumb-ph">&#128444;</div>`}
+      <div class="list-info">
+        <div class="list-title">${isSlide?item.headline:item.title}</div>
+        ${!isSlide&&item.detail?`<div class="list-sub">${item.detail.slice(0,50)}...</div>`:''}
+      </div>
+      <div class="list-actions">
+        <button class="btn-edit" onclick='openModal(${JSON.stringify(isSlide?"slide":"card")},${item.id},${JSON.stringify(isSlide?item.headline:item.title)},${JSON.stringify(item.detail||"")},${JSON.stringify(section||"")})'>&#9998;</button>
+        ${isSlide
+          ?`<button class="btn-del" onclick="deleteSlide(${item.id})">&#10005;</button>`
+          :`<button class="btn-del" onclick="deleteCard(${item.id},'${section}')">&#10005;</button>`}
+      </div>
+    </div>`).join('');
+}
+
+// LOAD ALL
+async function loadAll(){
+  loadSlides();loadTicker();
+  const sections=[
+    {key:'hero',cntId:'hero-count',listId:'hero-list',stId:'st-hero',max:2},
+    {key:'briefings',cntId:'briefings-count',listId:'briefings-list',stId:'st-brief',max:6},
+    {key:'middle',cntId:'middle-count',listId:'middle-list',stId:'st-middle',max:3},
+    {key:'also_in_news',cntId:'also-count',listId:'also-list',stId:'st-also',max:6},
+    {key:'latest',cntId:'latest-count',listId:'latest-list',stId:'st-latest',max:12},
+    {key:'opinion',cntId:'opinion-count',listId:'opinion-list',stId:'st-opinion',max:6},
+    {key:'brief',cntId:'inbrief-count',listId:'inbrief-list',stId:'st-inbrief',max:16},
+  ];
+  for(const s of sections){
+    const data=await sbFetch(`new_cards?select=*&section=eq.${s.key}&order=created_at.asc`).then(r=>r.json());
+    const n=data?.length||0;
+    document.getElementById(s.cntId).textContent=`${n}/${s.max}`;
+    document.getElementById(s.stId).textContent=n;
+    renderList(s.listId,data,s.key);
+  }
+}
+
+// SLIDER
+let slideImgFile=null;
+function pickSlideImg(inp){
+  const file=inp.files[0];if(!file)return;
+  if(file.size>3*1024*1024){alert('Max 3MB');return;}
+  slideImgFile=file;
+  document.getElementById('sl-zone').classList.add('ready');
+  document.getElementById('sl-img-label').textContent=`✓ ${file.name}`;
+}
+async function addSlide(){
+  const headline=document.getElementById('sl-headline').value.trim();
+  if(!headline){setMsg('sl-msg','Headline required.','err');return;}
+  const existing=await sbFetch('slides?select=id').then(r=>r.json());
+  if(existing?.length>=10){setMsg('sl-msg','Max 10 slides.','err');return;}
+  const btn=document.querySelector('[onclick="addSlide()"]');
+  btn.disabled=true;btn.textContent='Saving...';
+  try{
+    let img_url=null;
+    const _sf=window['slideImgFile']||slideImgFile;
+    if(_sf)img_url=await uploadFile(_sf,'slides');
+    const sort_order=(existing?.length||0)+1;
+    const r=await sbFetch('slides',{method:'POST',body:JSON.stringify({headline,img_url,sort_order})});
+    if(!r.ok)throw new Error('Save failed');
+    setMsg('sl-msg','✓ Slide added!','ok');
+    document.getElementById('sl-headline').value='';
+    slideImgFile=null;window['slideImgFile']=null;
+    document.getElementById('sl-zone').classList.remove('ready');
+    document.getElementById('sl-img-label').textContent='🖼 Click to upload image';
+    document.getElementById('sl-img-file').value='';
+    loadSlides();
+  }catch(e){setMsg('sl-msg','✗ '+e.message,'err');}
+  btn.disabled=false;btn.textContent='+ Add Slide';
+}
+async function deleteSlide(id){
+  if(!confirm('Delete this slide?'))return;
+  await sbFetch(`slides?id=eq.${id}`,{method:'DELETE'});
+  loadSlides();
+}
+async function loadSlides(){
+  const data=await sbFetch('slides?select=*&order=sort_order.asc').then(r=>r.json());
+  const n=data?.length||0;
+  document.getElementById('sl-count').textContent=`${n}/10`;
+  document.getElementById('st-slides').textContent=n;
+  renderList('sl-list',data,'slides',true);
+}
+
+// TICKER
+async function addTicker(){
+  const msg=document.getElementById('ticker-msg').value.trim();
+  if(!msg){setMsg('ticker-status','Message required.','err');return;}
+  const existing=await sbFetch('ticker?select=id').then(r=>r.json());
+  if(existing?.length>=10){setMsg('ticker-status','Max 10 messages.','err');return;}
+  const sort_order=(existing?.length||0)+1;
+  const r=await sbFetch('ticker',{method:'POST',body:JSON.stringify({message:msg,sort_order})});
+  if(!r.ok){setMsg('ticker-status','✗ Save failed.','err');return;}
+  setMsg('ticker-status','✓ Message added!','ok');
+  document.getElementById('ticker-msg').value='';
+  loadTicker();
+}
+async function deleteTicker(id){
+  if(!confirm('Delete?'))return;
+  await sbFetch(`ticker?id=eq.${id}`,{method:'DELETE'});loadTicker();
+}
+async function loadTicker(){
+  const data=await sbFetch('ticker?select=*&order=sort_order.asc').then(r=>r.json());
+  const n=data?.length||0;
+  document.getElementById('ticker-count').textContent=`${n}/10`;
+  const el=document.getElementById('ticker-list');
+  if(!n){el.innerHTML='<div class="list-empty">None yet.</div>';return;}
+  el.innerHTML=data.map(t=>`
+    <div class="list-item">
+      <div class="list-info"><div class="list-title">${t.message}</div></div>
+      <div class="list-actions"><button class="btn-del" onclick="deleteTicker(${t.id})">&#10005;</button></div>
+    </div>`).join('');
+}
+
+// E-PAPER
+let pdfFile=null;
+function pickPDF(inp){
+  pdfFile=inp.files[0];if(!pdfFile)return;
+  document.getElementById('pdf-dz').classList.add('ready');
+  document.getElementById('pdf-dz-label').textContent=`✓ ${pdfFile.name}`;
+}
+async function uploadEpaper(){
+  if(!pdfFile){setMsg('pdf-msg','Select a PDF first.','err');return;}
+  const btn=document.getElementById('pdf-btn');
+  btn.disabled=true;btn.textContent='Uploading...';
+  document.getElementById('pdf-prog').style.display='block';
+  fakeProgress('pdf-prog-fill','pdf-prog-label',0,85,2500);
+  try{
+    const url=await uploadFile(pdfFile,'editions');
+    setProgress('pdf-prog-fill','pdf-prog-label',95,'Saving...');
+    const r=await sbFetch('editions',{method:'POST',body:JSON.stringify({pdf_url:url})});
+    if(!r.ok)throw new Error('DB save failed');
+    setProgress('pdf-prog-fill','pdf-prog-label',100,'Done!');
+    setMsg('pdf-msg','✓ E-Paper published!','ok');
+    pdfFile=null;
+    document.getElementById('pdf-dz').classList.remove('ready');
+    document.getElementById('pdf-dz-label').textContent='📄 Click or drop PDF here';
+  }catch(e){setMsg('pdf-msg','✗ '+e.message,'err');}
+  btn.disabled=false;btn.textContent='↑ Upload & Publish';
+  setTimeout(()=>{document.getElementById('pdf-prog').style.display='none';setProgress('pdf-prog-fill','pdf-prog-label',0,'');},2000);
+}
+
+// EDIT MODAL
+let editId=null,editType=null,editSection=null,modalImgFile=null;
+function openModal(type,id,title,detail,section){
+  editId=id;editType=type;editSection=section;modalImgFile=null;
+  document.getElementById('modal-title').textContent=type==='slide'?'Edit Slide':'Edit Card';
+  document.getElementById('modal-headline').value=title||'';
+  document.getElementById('modal-detail-wrap').style.display=type==='card'?'block':'none';
+  document.getElementById('modal-detail').value=detail||'';
+  document.getElementById('modal-img-label').textContent='🖼 Click to upload new image';
+  document.getElementById('modal-img-zone').classList.remove('ready');
+  document.getElementById('modal-img-file').value='';
+  document.getElementById('modal-msg').textContent='';
+  document.getElementById('edit-modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('edit-modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+function pickModalImg(inp){
+  const file=inp.files[0];if(!file)return;
+  if(file.size>3*1024*1024){alert('Max 3MB');return;}
+  modalImgFile=file;
+  document.getElementById('modal-img-zone').classList.add('ready');
+  document.getElementById('modal-img-label').textContent=`✓ ${file.name}`;
+}
+async function saveEdit(){
+  const headline=document.getElementById('modal-headline').value.trim();
+  const detail=document.getElementById('modal-detail').value.trim();
+  const msgEl=document.getElementById('modal-msg');
+  if(!headline){msgEl.textContent='✗ Headline required.';msgEl.className='msg err';return;}
+  msgEl.textContent='Saving...';msgEl.className='msg';
+  try{
+    let img_url=undefined;
+    if(modalImgFile){
+      const folder=editType==='slide'?'slides':'cards';
+      img_url=await uploadFile(modalImgFile,folder);
+    }
+    const body=editType==='slide'
+      ?{headline,...(img_url!==undefined&&{img_url})}
+      :{title:headline,detail,...(img_url!==undefined&&{img_url})};
+    const table=editType==='slide'?'slides':'new_cards';
+    const r=await sbFetch(`${table}?id=eq.${editId}`,{method:'PATCH',body:JSON.stringify(body)});
+    if(!r.ok&&r.status!==204)throw new Error(`${r.status}`);
+    msgEl.textContent='✓ Saved!';msgEl.className='msg ok';
+    setTimeout(()=>{closeModal();loadAll();loadSlides();},700);
+  }catch(e){msgEl.textContent='✗ '+e.message;msgEl.className='msg err';}
+}
+</script>
+</body>
+</html>
